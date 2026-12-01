@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Keamanan File Teks - AES-256 (Kelompok 9)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 transition-colors duration-200">
+
+    <!-- Main Desktop-Utility Style Card -->
+    <main class="w-full max-w-lg bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        
+        <!-- Top Window Title Bar -->
+        <div class="bg-slate-800 dark:bg-slate-950 px-5 py-3 flex items-center justify-between border-b border-slate-700">
+            <div class="flex items-center space-x-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                <span class="ml-2 text-xs font-medium text-slate-300 tracking-wide truncate">
+                    Sistem Keamanan File Teks - AES-256 (Kelompok 9)
+                </span>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                Web Crypto
+            </span>
+        </div>
+
+        <!-- Main Content Container -->
+        <div class="p-6 sm:p-7 space-y-6">
+            
+            <!-- Header Title -->
+            <div class="text-center space-y-1">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 mb-2 shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    Keamanan File Teks (AES-256)
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    PBKDF2-SHA256 (100.000 iterasi) &bull; AES-256-CBC &bull; Kompatibel dengan Python
+                </p>
+            </div>
+
+            <!-- Inline Feedback Banner (Replaces Python messagebox) -->
+            <div id="alertBanner" class="hidden rounded-xl p-4 border text-sm transition-all duration-200" role="alert">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-2.5">
+                        <span id="alertIcon" class="mt-0.5 shrink-0"></span>
+                        <div class="space-y-0.5">
+                            <p id="alertTitle" class="font-semibold"></p>
+                            <p id="alertMessage" class="text-xs opacity-90 whitespace-pre-line break-all"></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="hideAlert()" class="text-current opacity-60 hover:opacity-100 p-1 rounded-lg" aria-label="Tutup notifikasi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1. Pilih File Teks -->
+            <fieldset class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <legend class="px-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    1. Pilih File Teks
+                </legend>
+
+                <!-- Hidden File Input -->
+                <input type="file" id="fileInput" accept=".txt,.enc,*/*" class="hidden">
+
+                <!-- Drag and Drop Zone -->
+                <div id="dropZone" 
+                     class="mt-1 border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-xl p-4 text-center cursor-pointer transition-colors bg-white dark:bg-slate-900/60">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 text-left overflow-hidden w-full">
+                            <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p id="fileNameDisplay" class="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
+                                    Seret & lepas file di sini
+                                </p>
+                                <p id="fileMetaDisplay" class="text-xs text-slate-400 dark:text-slate-500 truncate">
+                                    Mendukung *.txt, *.enc, atau semua file
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnBrowse" 
+                                class="w-full sm:w-auto shrink-0 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 transition-colors">
+                            Cari...
+                        </button>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 2. Masukkan Kunci / Passphrase -->
+            <fieldset class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <legend class="px-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    2. Masukkan Kunci / Passphrase
+                </legend>
+
+                <div class="relative mt-1">
+                    <input type="password" id="passphraseInput" placeholder="Masukkan kunci rahasia Anda..."
+                           class="w-full pl-3.5 pr-11 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 dark:text-white placeholder-slate-400">
+                    
+                    <!-- Show / Hide Eye Toggle -->
+                    <button type="button" id="togglePassBtn" title="Tampilkan/Sembunyikan Passphrase"
+                            class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                        <!-- Eye Open Icon -->
+                        <svg id="eyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        <!-- Eye Off Icon -->
+                        <svg id="eyeOffIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                        </svg>
+                    </button>
+                </div>
+            </fieldset>
+
+            <!-- 3. Tombol Aksi (Enkripsi & Dekripsi) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button type="button" id="btnEncrypt"
+                        class="flex items-center justify-center gap-2 w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+                    <span id="encryptIcon">🔒</span>
+                    <span id="encryptText">Enkripsi File</span>
+                </button>
+
+                <button type="button" id="btnDecrypt"
+                        class="flex items-center justify-center gap-2 w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+                    <span id="decryptIcon">🔓</span>
+                    <span id="decryptText">Dekripsi File</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Footer (Sunken Style) -->
+        <footer class="bg-slate-100 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-700 px-5 py-2.5 flex items-center justify-between">
+            <p id="statusBar" class="text-xs italic text-slate-600 dark:text-slate-400 truncate">
+                Status: Siap
+            </p>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500 shrink-0 ml-2">
+                Kelompok 9
+            </span>
+        </footer>
+    </main>
+
+    <script>
+        // =========================================================================
+        // State & DOM References
+        // =========================================================================
+        let selectedFile = null;
+        let isProcessing = false;
+
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const btnBrowse = document.getElementById('btnBrowse');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const fileMetaDisplay = document.getElementById('fileMetaDisplay');
+
+        const passphraseInput = document.getElementById('passphraseInput');
+        const togglePassBtn = document.getElementById('togglePassBtn');
+        const eyeOpenIcon = document.getElementById('eyeOpenIcon');
+        const eyeOffIcon = document.getElementById('eyeOffIcon');
+
+        const btnEncrypt = document.getElementById('btnEncrypt');
+        const btnDecrypt = document.getElementById('btnDecrypt');
+        const encryptText = document.getElementById('encryptText');
+        const decryptText = document.getElementById('decryptText');
+
+        const statusBar = document.getElementById('statusBar');
+        const alertBanner = document.getElementById('alertBanner');
+        const alertIcon = document.getElementById('alertIcon');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertMessage = document.getElementById('alertMessage');
+
+        // =========================================================================
+        // Helper UI Functions
+        // =========================================================================
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function setStatus(text) {
+            statusBar.textContent = text;
+        }
+
+        function showAlert(type, title, message) {
+            alertBanner.classList.remove(
+                'hidden',
+                'bg-rose-50', 'border-rose-200', 'text-rose-800', 'dark:bg-rose-950/60', 'dark:border-rose-800', 'dark:text-rose-200',
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'dark:bg-emerald-950/60', 'dark:border-emerald-800', 'dark:text-emerald-200'
+            );
+
+            if (type === 'error') {
+                alertBanner.classList.add(
+                    'bg-rose-50', 'border-rose-200', 'text-rose-800',
+                    'dark:bg-rose-950/60', 'dark:border-rose-800', 'dark:text-rose-200'
+                );
+                alertIcon.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                alertBanner.classList.add(
+                    'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+                    'dark:bg-emerald-950/60', 'dark:border-emerald-800', 'dark:text-emerald-200'
+                );
+                alertIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+        }
+
+        function hideAlert() {
+            alertBanner.classList.add('hidden');
+        }
+
+        function setLoading(loading, mode = null) {
+            isProcessing = loading;
+            btnEncrypt.disabled = loading;
+            btnDecrypt.disabled = loading;
+            btnBrowse.disabled = loading;
+
+            if (loading) {
+                if (mode === 'encrypt') {
+                    encryptText.textContent = 'Memproses...';
+                } else if (mode === 'decrypt') {
+                    decryptText.textContent = 'Memproses...';
+                }
+                setStatus('Status: Menurunkan kunci PBKDF2 (100.000 iterasi)...');
+            } else {
+                encryptText.textContent = 'Enkripsi File';
+                decryptText.textContent = 'Dekripsi File';
+            }
+        }
+
+        function handleFileSelection(file) {
+            if (!file) return;
+            selectedFile = file;
+            fileNameDisplay.textContent = file.name;
+            fileMetaDisplay.textContent = `Ukuran: ${formatBytes(file.size)} (${file.size.toLocaleString('id-ID')} bytes)`;
+            hideAlert();
+            setStatus(`Status: File dipilih -> ${file.name}`);
+        }
+
+        function triggerDownload(uint8ArrayData, outputFilename) {
+            const blob = new Blob([uint8ArrayData], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = outputFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // =========================================================================
+        // Event Listeners: File Selection, Drag & Drop, Password Toggle
+        // =========================================================================
+        btnBrowse.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        dropZone.addEventListener('click', () => {
+            if (!isProcessing) fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/30');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/30');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/30');
+            if (!isProcessing && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFileSelection(e.dataTransfer.files[0]);
+            }
+        });
+
+        togglePassBtn.addEventListener('click', () => {
+            const isPassword = passphraseInput.type === 'password';
+            passphraseInput.type = isPassword ? 'text' : 'password';
+            eyeOpenIcon.classList.toggle('hidden', isPassword);
+            eyeOffIcon.classList.toggle('hidden', !isPassword);
+        });
+
+        // =========================================================================
+        // Cryptography Logic (Web Crypto API - 100% Python Binary Compatible)
+        // =========================================================================
+
+        /**
+         * Derives a 256-bit (32-byte) AES-CBC CryptoKey from a UTF-8 passphrase and 16-byte salt
+         * using PBKDF2-HMAC-SHA256 with 100,000 iterations.
+         */
+        async function generateKey(passphrase, salt) {
+            const encoder = new TextEncoder();
+            const passphraseBytes = encoder.encode(passphrase);
+
+            // Import raw passphrase as PBKDF2 base key
+            const baseKey = await window.crypto.subtle.importKey(
+                'raw',
+                passphraseBytes,
+                { name: 'PBKDF2' },
+                false,
+                ['deriveKey']
+            );
+
+            // Derive 256-bit AES-CBC key
+            return await window.crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: salt,
+                    iterations: 100000,
+                    hash: 'SHA-256'
+                },
+                baseKey,
+                {
+                    name: 'AES-CBC',
+                    length: 256
+                },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        /**
+         * Encrypts the selected file:
+         * Output format: [16-byte salt] + [16-byte IV] + [AES-CBC PKCS#7 ciphertext]
+         */
+        async function encryptAction() {
+            hideAlert();
+            const passphrase = passphraseInput.value;
+
+            if (!selectedFile) {
+                showAlert('error', 'Error', 'Pilih file yang valid terlebih dahulu!');
+                return;
+            }
+            if (!passphrase) {
+                showAlert('error', 'Error', 'Passphrase tidak boleh kosong!');
+                return;
+            }
+
+            setLoading(true, 'encrypt');
+
+            try {
+                // Generate random 16-byte salt and 16-byte IV
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+                const iv = window.crypto.getRandomValues(new Uint8Array(16));
+
+                // Derive AES-256 key
+                const key = await generateKey(passphrase, salt);
+
+                // Read file bytes
+                const fileBuffer = await selectedFile.arrayBuffer();
+
+                // Encrypt using AES-CBC (Web Crypto automatically applies PKCS#7 padding)
+                const ciphertextBuffer = await window.crypto.subtle.encrypt(
+                    {
+                        name: 'AES-CBC',
+                        iv: iv
+                    },
+                    key,
+                    fileBuffer
+                );
+
+                const ciphertextBytes = new Uint8Array(ciphertextBuffer);
+
+                // Concatenate: salt (16) + iv (16) + ciphertext
+                const outputBytes = new Uint8Array(16 + 16 + ciphertextBytes.length);
+                outputBytes.set(salt, 0);
+                outputBytes.set(iv, 16);
+                outputBytes.set(ciphertextBytes, 32);
+
+                const outFilename = `${selectedFile.name}.enc`;
+                triggerDownload(outputBytes, outFilename);
+
+                setStatus(`Status: Enkripsi Berhasil -> ${outFilename}`);
+                showAlert(
+                    'success',
+                    'Sukses',
+                    `File berhasil dienkripsi!\n\nDiunduh sebagai:\n${outFilename}`
+                );
+            } catch (err) {
+                setStatus('Status: Enkripsi Gagal');
+                showAlert('error', 'Error Enkripsi', `Gagal mengenkripsi file:\n${err.message || String(err)}`);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        /**
+         * Decrypts the selected file:
+         * Expects: [16-byte salt] + [16-byte IV] + [AES-CBC PKCS#7 ciphertext]
+         */
+        async function decryptAction() {
+            hideAlert();
+            const passphrase = passphraseInput.value;
+
+            if (!selectedFile) {
+                showAlert('error', 'Error', 'Pilih file yang valid terlebih dahulu!');
+                return;
+            }
+            if (!passphrase) {
+                showAlert('error', 'Error', 'Passphrase tidak boleh kosong!');
+                return;
+            }
+
+            setLoading(true, 'decrypt');
+
+            try {
+                const fileBuffer = await selectedFile.arrayBuffer();
+                const content = new Uint8Array(fileBuffer);
+
+                // Validate minimum length (16 bytes salt + 16 bytes IV)
+                if (content.length < 32) {
+                    setStatus('Status: Format file tidak valid');
+                    showAlert('error', 'Error', 'Format file terenkripsi tidak valid!');
+                    return;
+                }
+
+                // Slice salt, IV, and ciphertext matching Python script
+                const salt = content.slice(0, 16);
+                const iv = content.slice(16, 32);
+                const ciphertext = content.slice(32);
+
+                // Derive AES-256 key
+                const key = await generateKey(passphrase, salt);
+
+                // Decrypt using AES-CBC (Web Crypto automatically verifies & strips PKCS#7 padding)
+                const decryptedBuffer = await window.crypto.subtle.decrypt(
+                    {
+                        name: 'AES-CBC',
+                        iv: iv
+                    },
+                    key,
+                    ciphertext
+                );
+
+                const decryptedBytes = new Uint8Array(decryptedBuffer);
+
+                // Match Python output naming rule
+                let outFilename;
+                if (selectedFile.name.endsWith('.enc')) {
+                    outFilename = selectedFile.name.slice(0, -4) + '_hasil_dekripsi.txt';
+                } else {
+                    outFilename = selectedFile.name + '_hasil_dekripsi.txt';
+                }
+
+                triggerDownload(decryptedBytes, outFilename);
+
+                setStatus(`Status: Dekripsi Berhasil -> ${outFilename}`);
+                showAlert(
+                    'success',
+                    'Sukses',
+                    `File berhasil didekripsi!\n\nDiunduh sebagai:\n${outFilename}`
+                );
+            } catch (err) {
+                // Web Crypto throws OperationError if PKCS#7 padding check fails (wrong passphrase/corrupt file)
+                setStatus('Status: Dekripsi Gagal');
+                showAlert('error', 'Error Dekripsi', 'Gagal mendekripsi file! Kunci/Passphrase mungkin salah.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Bind Action Buttons
+        btnEncrypt.addEventListener('click', encryptAction);
+        btnDecrypt.addEventListener('click', decryptAction);
+    </script>
+</body>
+</html>
